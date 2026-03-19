@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Customers Dashboard | Hopper CRM</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:8px}</style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">Hopper CRM</div>
+      <nav class="menu">
+        <a href="index.html">Home</a>
+        <a href="customers.html" class="active">Customers</a>
+        <a href="admin.html">Admin</a>
+        <a href="#profile">Profile View</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container section">
+    <h2>Dashboard</h2>
+    <div class="metrics" style="margin-top:8px">
+      <div id="m-customers" class="metric"><div class="label">Customers</div><div class="value">0</div></div>
+      <div id="m-orders" class="metric"><div class="label">Orders</div><div class="value">0</div></div>
+      <div id="m-revenue" class="metric"><div class="label">Revenue</div><div class="value">R 0</div></div>
+      <div id="m-top" class="metric"><div class="label">Top Product</div><div class="value">N/A</div></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:20px">
+      <div>
+        <h3>Profiles</h3>
+        <input id="search" class="search" placeholder="Search customer name or email" />
+        <div id="customers-list" class="list" style="margin-top:10px"></div>
+      </div>
+      <div id="profile">
+      </div>
+    </div>
+    <div class="section">
+      <h3>Most Ordered Items</h3>
+      <div id="top-products" class="chart"></div>
+    </div>
+    <div class="section" id="payments-section">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h3>Payment History</h3>
+        <button id="export-customer" class="btn">Export CSV</button>
+      </div>
+      <div id="payments" style="margin-top:8px"></div>
+    </div>
+    <div class="section">
+      <h3>More</h3>
+      <div class="grid grid-3">
+        <div class="card"><div class="badge">Comms Log</div><div class="muted" style="margin-top:6px">Email campaigns, WhatsApp follow-ups and feedback tracking.</div></div>
+        <div class="card"><div class="badge">Loyalty</div><div class="muted" style="margin-top:6px">Bronze • Silver • Gold tiers with spend milestones.</div></div>
+        <div class="card"><div class="badge">Support</div><div class="muted" style="margin-top:6px">Track returns, size exchanges and quality issues.</div></div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="container">Hopper CRM • Built for SA brands</div>
+  </footer>
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/customers.js"></script>
+</body>
+</html>

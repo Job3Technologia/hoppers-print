@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOPPER • Mzansi CRM (demo assignment)</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --mzansi-green: #007a4d;
+            --mzansi-gold: #ffb612;
+            --mzansi-red: #de3831;
+            --mzansi-blue: #002395;
+            --mzansi-black: #000000;
+            --mzansi-white: #ffffff;
+            --bg-warm: #fdfaf5;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-warm);
+            color: #2c2416;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ========== RAINBOW STRIP ========== */
+        .rainbow-header {
+            height: 8px;
+            width: 100%;
+            background: linear-gradient(to right, 
+                var(--mzansi-black) 0%, var(--mzansi-black) 16.6%, 
+                var(--mzansi-gold) 16.6%, var(--mzansi-gold) 33.3%,
+                var(--mzansi-green) 33.3%, var(--mzansi-green) 50%,
+                var(--mzansi-white) 50%, var(--mzansi-white) 66.6%,
+                var(--mzansi-red) 66.6%, var(--mzansi-red) 83.3%,
+                var(--mzansi-blue) 83.3%);
+            position: fixed;
+            top: 0;
+            z-index: 1001;
+        }
+
+        /* ========== NAVIGATION ========== */
+        .nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 8px;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--mzansi-black);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .logo i { color: var(--mzansi-green); }
+        .logo span { color: var(--mzansi-gold); font-style: italic; }
+
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            text-decoration: none;
+            color: #444;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .nav-links a:hover {
+            background: #f0f0f0;
+            color: var(--mzansi-green);
+        }
+
+        .nav-links a.active {
+            background: var(--mzansi-green);
+            color: white;
+        }
+
+        /* ========== HERO / HOME ========== */
+        .page {
+            display: none;
+            padding: 120px 2.5rem 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+            border-radius: 40px;
+            padding: 4rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            border: 4px solid var(--mzansi-gold);
+        }
+
+        .hero-banner::after {
+            content: "🇿🇦";
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            font-size: 15rem;
+            opacity: 0.1;
+        }
+
+        .hero-tag {
+            background: var(--mzansi-gold);
+            color: black;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 3.5rem; font-weight: 900; line-height: 1.1; margin-bottom: 1rem; }
+        .hero-sub { font-size: 1.4rem; opacity: 0.9; max-width: 700px; margin-bottom: 2rem; }
+
+        /* ========== STATUS BAR ========== */
+        .status-bar {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            background: white;
+            padding: 12px 24px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            border: 1px solid #eee;
+        }
+
+        .status-pill.ls-ok { border-left: 6px solid var(--mzansi-green); }
+        .status-pill.ls-warn { border-left: 6px solid var(--mzansi-gold); }
+
+        /* ========== GRID & CARDS ========== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background: white;
+            padding: 0; /* Remove padding for image flush at top */
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #eee;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card:hover { transform: translateY(-8px); }
+
+        .card h3 { font-size: 1.4rem; margin: 0.5rem 0; font-weight: 800; color: #111; }
+        .card .category { color: #888; font-size: 0.9rem; font-weight: 500; }
+
+        .price-tag {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #000;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .btn-sample {
+            background: #000;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: fit-content;
+        }
+
+        .btn-sample:hover { opacity: 0.8; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-right: 6px;
+            background: #f0f0f0;
+        }
+
+        /* ========== CUSTOMERS ========== */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 25px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .stat-val { font-size: 2.2rem; font-weight: 900; color: var(--mzansi-green); }
+        .stat-label { font-weight: 700; color: #777; font-size: 0.9rem; }
+
+        .dashboard-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 30px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 1rem; color: #888; font-size: 0.85rem; text-transform: uppercase; border-bottom: 2px solid #f5f5f5; }
+        td { padding: 1.2rem 1rem; font-weight: 600; border-bottom: 1px solid #f9f9f9; }
+
+        .btn-action {
+            background: var(--mzansi-black);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 15px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-action:hover { opacity: 0.9; transform: scale(0.98); }
+
+        /* ========== ADMIN ========== */
+        .admin-login {
+            max-width: 450px;
+            margin: 100px auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 15px;
+            border: 2px solid #f0f0f0;
+            margin-bottom: 1.2rem;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus { border-color: var(--mzansi-green); }
+
+        /* ========== WHATSAPP FAB ========== */
+        .whatsapp-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #25d366;
+            color: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4);
+            z-index: 1002;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .whatsapp-fab:hover { transform: scale(1.1) rotate(10deg); }
+
+        footer {
+            background: white;
+            padding: 4rem 2.5rem;
+            border-top: 1px solid #eee;
+            text-align: center;
+        }
+
+        .mzansi-footer {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+            font-weight: 800;
+            color: var(--mzansi-green);
+        }
+
+        /* UTILS */
+        .txt-gold { color: var(--mzansi-gold); }
+        .txt-green { color: var(--mzansi-green); }
+        .bg-green { background: var(--mzansi-green); color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="rainbow-header"></div>
+
+    <nav class="nav">
+        <div class="logo">
+            <i class="fas fa-hand-holding-heart"></i> HOPPER<span>prints</span>
+        </div>
+        <div class="nav-links">
+            <a href="#home" class="nav-item active" onclick="showPage('home')"><i class="fas fa-home"></i> Home</a>
+            <a href="#customers" class="nav-item" onclick="showPage('customers')"><i class="fas fa-chart-pie"></i> Dashboard</a>
+            <a href="#admin" class="nav-item" onclick="showPage('admin')"><i class="fas fa-user-shield"></i> Admin</a>
+        </div>
+    </nav>
+
+    <!-- ========== HOME PAGE ========== -->
+    <div id="home" class="page active">
+        <div class="hero-banner">
+            <span class="hero-tag">Proudly Mzansi Brand</span>
+            <h1>HEITA! SHARP SHARP.</h1>
+            <p class="hero-sub">Durban's finest apparel reseller. From local school sports to Soweto streetwear – we print it, we supply it, you rock it. 🇿🇦</p>
+            <button class="btn-action" style="background: var(--mzansi-gold); color: black;">
+                <i class="fas fa-shopping-bag"></i> SHOP LOCAL BLANKS
+            </button>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-pill ls-ok"><i class="fas fa-bolt txt-green"></i> LOAD-SHEDDING: STAGE 0 (Lekker!)</div>
+            <div class="status-pill"><i class="fas fa-truck txt-gold"></i> SHIPPING: Nationwide (Mzansi Delivery)</div>
+            <div class="status-pill"><i class="fas fa-map-marker-alt txt-red"></i> HQ: Durban, KZN</div>
+        </div>
+
+        <h2 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 2rem;">THE "LEKKER" COLLECTION</h2>
+        <div id="product-grid" class="grid">
+            <!-- Dynamic products will be injected here -->
+        </div>
+
+        <div class="card" style="background: #fff8e6; border: 2px dashed var(--mzansi-gold);">
+            <h3>🦁 ABOUT HOPPER</h3>
+            <p style="font-size: 1.2rem;">We aren't just a shop; we're part of the community. Based in <strong>Durban, KwaZulu-Natal</strong>, we've been outfitting Mzansi since 2018. We believe in quality that lasts and service that makes you smile. No shortcuts, just 100% pure South African hustle.</p>
+        </div>
+    </div>
+
+    <!-- ========== DASHBOARD PAGE ========== -->
+    <div id="customers" class="page">
+        <h1 style="margin-bottom: 2.5rem;">MZANSI CRM DASHBOARD</h1>
+        
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-val" id="count-customers">1.2k</div>
+                <div class="stat-label">Local Customers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="count-revenue">R 2.4M</div>
+                <div class="stat-label">Annual Revenue</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">98%</div>
+                <div class="stat-label">Happy Vibes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">🇿🇦</div>
+                <div class="stat-label">Proudly SA</div>
+            </div>
+        </div>
+
+        <div class="dashboard-main">
+            <div class="table-wrap">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3>TOP MZANSI CLIENTS</h3>
+                    <button class="btn-action" style="font-size: 0.8rem; padding: 8px 16px;"><i class="fas fa-download"></i> EXPORT CSV</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Customer</th><th>Location</th><th>Most Ordered</th><th>Total Spend</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="customer-body">
+                        <!-- Data will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>VIBE CHECK</h3>
+                <p class="muted">Live order trends across SA</p>
+                <div style="margin-top: 2rem;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:5px;">
+                            <span>Joburg (Hoodies)</span><span>75%</span>
+                        </div>
+                        <div style="height:10px; background:#eee; border-radius:10px; overflow:hidden;">
+                            <div style="width:75%; height:100%; background:var(--mzansi-green);"></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:5px;">
+                            <span>Durban (T-Shirts)</span><span>92%</span>
+                        </div>
+                        <div style="height:10px; background:#eee; border-radius:10px; overflow:hidden;">
+                            <div style="width:92%; height:100%; background:var(--mzansi-gold);"></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:5px;">
+                            <span>Cape Town (Golfers)</span><span>40%</span>
+                        </div>
+                        <div style="height:10px; background:#eee; border-radius:10px; overflow:hidden;">
+                            <div style="width:40%; height:100%; background:var(--mzansi-red);"></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 2.5rem; padding: 1rem; background: #f9f9f9; border-radius: 15px;">
+                    <p><strong>Most Unique Order:</strong> "Gogo's 80th" custom embroidered golf shirts (Soweto).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ADMIN PAGE ========== -->
+    <div id="admin" class="page">
+        <div id="admin-login-view" class="admin-login">
+            <i class="fas fa-lock fa-3x txt-green" style="margin-bottom: 1.5rem;"></i>
+            <h2>ADMIN LOCK-UP</h2>
+            <p style="margin-bottom: 2rem; color: #777;">Access the Hopper database</p>
+            <input type="text" id="username" placeholder="Username (admin)">
+            <input type="password" id="password" placeholder="Password (password)">
+            <button class="btn-action" style="width: 100%; justify-content: center;" onclick="doLogin()">
+                SECURE LOGIN
+            </button>
+            <p style="margin-top: 1.5rem; font-size: 0.8rem; color: #aaa;">Tip: Use 'admin' and 'password' to demo.</p>
+        </div>
+
+        <div id="admin-panel-view" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+                <h1>DATABASE HQ</h1>
+                <button class="btn-action" style="background: var(--mzansi-red);" onclick="doLogout()">
+                    <i class="fas fa-sign-out-alt"></i> LOGOUT
+                </button>
+            </div>
+
+            <div class="grid">
+                <div class="card" style="grid-column: span 2;">
+                    <h3>INVENTORY MANAGEMENT</h3>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem;">
+                        <div style="padding: 1rem; border: 1px solid #eee; border-radius: 15px;">
+                            <div class="stat-val" style="font-size: 1.5rem;">5,402</div>
+                            <div class="stat-label">T-Shirts In Stock</div>
+                        </div>
+                        <div style="padding: 1rem; border: 1px solid #eee; border-radius: 15px;">
+                            <div class="stat-val" style="font-size: 1.5rem;">1,290</div>
+                            <div class="stat-label">Golfers In Stock</div>
+                        </div>
+                        <div style="padding: 1rem; border: 1px solid #eee; border-radius: 15px;">
+                            <div class="stat-val" style="font-size: 1.5rem;">840</div>
+                            <div class="stat-label">Hoodies In Stock</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>SYSTEM STATUS</h3>
+                    <p><i class="fas fa-check-circle txt-green"></i> Server: Johannesburg North</p>
+                    <p><i class="fas fa-check-circle txt-green"></i> DB: Mzansi-Vault-1</p>
+                    <p><i class="fas fa-check-circle txt-green"></i> API: Active</p>
+                    <button class="btn-action" style="width:100%; margin-top:1.5rem; background: var(--mzansi-blue);">
+                        <i class="fas fa-sync"></i> SYNC DATABASE
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <h3>FULL EXPORT QUEUE</h3>
+                <table>
+                    <thead>
+                        <tr><th>File Name</th><th>Type</th><th>Size</th><th>Created</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>mzansi_customers_2026.csv</td><td>CSV</td><td>2.4MB</td><td>Today</td><td><span class="txt-green" style="cursor:pointer;"><i class="fas fa-download"></i></span></td></tr>
+                        <tr><td>orders_kzn_region.xlsx</td><td>Excel</td><td>1.1MB</td><td>Yesterday</td><td><span class="txt-green" style="cursor:pointer;"><i class="fas fa-download"></i></span></td></tr>
+                        <tr><td>marketing_leads_jhb.csv</td><td>CSV</td><td>4.8MB</td><td>12 Mar</td><td><span class="txt-green" style="cursor:pointer;"><i class="fas fa-download"></i></span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== WHATSAPP FAB ========== -->
+    <a href="https://wa.me/27825550000" class="whatsapp-fab" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <footer>
+        <div class="mzansi-footer">
+            <span>🇿🇦 PROUDLY SOUTH AFRICAN</span>
+            <span>SHARP SHARP!</span>
+            <span>HOPPER PRINTS © 2026</span>
+        </div>
+        <p style="color: #999; font-size: 0.8rem;">
+            This is a school assignment CRM system demo. All data is simulated for presentation purposes.<br>
+            Hopper Prints: T-Shirts • Golfers • Hoodies • Sweatshirts • Shorts • Pants.
+        </p>
+    </footer>
+
+    <script>
+        // PAGE ROUTING
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            document.querySelector(`a[href="#${pageId}"]`).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // LOGIN LOGIC
+        function doLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if (u === 'admin' && p === 'password') {
+                document.getElementById('admin-login-view').style.display = 'none';
+                document.getElementById('admin-panel-view').style.display = 'block';
+            } else {
+                alert('Eish! Wrong login details. Try again.');
+            }
+        }
+
+        function doLogout() {
+            document.getElementById('admin-login-view').style.display = 'block';
+            document.getElementById('admin-panel-view').style.display = 'none';
+        }
+
+        // SEED DATA INJECTION
+        const products = [
+            { name: "Classic T-Shirt", category: "Tops", price: "R 199", img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=400" },
+            { name: "Premium Golfer", category: "Tops", price: "R 349", img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=400" },
+            { name: "Heavyweight Hoodie", category: "Outerwear", price: "R 599", img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400" },
+            { name: "Zip-up Sweatshirt", category: "Outerwear", price: "R 499", img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400" },
+            { name: "Cargo Shorts", category: "Bottoms", price: "R 299", img: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=400" },
+            { name: "Chino Pants", category: "Bottoms", price: "R 449", img: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=400" }
+        ];
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="card">
+                    <img src="${p.img}" class="product-img" alt="${p.name}">
+                    <div class="card-content">
+                        <div class="category">${p.category}</div>
+                        <h3>${p.name}</h3>
+                        <div class="price-tag">${p.price}</div>
+                        <button class="btn-sample">Order Sample</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        const customers = [
+            { name: "Thabo Mbeki", location: "Sandton, JHB", ordered: "50x Hoodies", total: "R 24,950", status: "Paid" },
+            { name: "Lerato Nkosi", location: "Umhlanga, DBN", ordered: "12x Golfers", total: "R 2,988", status: "Pending" },
+            { name: "Johan Smuts", location: "Stellenbosch, WC", ordered: "100x T-Shirts", total: "R 8,900", status: "Paid" },
+            { name: "Nomsa Dlamini", location: "Soweto, JHB", ordered: "5x Safari Shorts", total: "R 1,495", status: "Refunded" },
+            { name: "Sipho Cele", location: "Ballito, KZN", ordered: "20x Sweatshirts", total: "R 7,980", status: "Paid" },
+            { name: "Zanele Khumalo", location: "Pretoria, GP", ordered: "2x Custom Hoodies", total: "R 1,100", status: "Cancelled" }
+        ];
+
+        function renderCustomers() {
+            const body = document.getElementById('customer-body');
+            body.innerHTML = customers.map(c => `
+                <tr>
+                    <td>${c.name}</td>
+                    <td>${c.location}</td>
+                    <td>${c.ordered}</td>
+                    <td class="txt-green">${c.total}</td>
+                    <td><span class="badge" style="background: ${getStatusColor(c.status)}; color: white;">${c.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            switch(status) {
+                case 'Paid': return 'var(--mzansi-green)';
+                case 'Pending': return 'var(--mzansi-gold)';
+                case 'Refunded': return 'var(--mzansi-red)';
+                case 'Cancelled': return '#999';
+                default: return '#eee';
+            }
+        }
+
+        // INITIALIZE
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            renderCustomers();
+            
+            // Check for hash in URL for deep linking
+            const hash = window.location.hash.substring(1);
+            if (hash && ['home', 'customers', 'admin'].includes(hash)) {
+                showPage(hash);
+            }
+        });
+    </script>
+</body>
+</html>
